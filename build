@@ -230,9 +230,12 @@ for my $package (@packages) {
         next;
     }
 
-    my $out = $manifest->{make}->{"out_$os"};
+    my $make = $manifest->{"make_$os"} // $manifest->{make};
+    my $make_root = $make->{root} // '';
+
+    my $out = $make->{"out_$os"};
     if (!($out)) {
-        $out = $manifest->{make}->{out};
+        $out = $make->{out};
     }
     if (!$out || !(~~@{$out})) {
         print STDERR "skipping $package because it doesn't define output\n";
@@ -283,43 +286,49 @@ for my $package (@packages) {
     if (exists $manifest->{source}->{exec} && !$conf_use_cached_src) {
         for my $e (@{$manifest->{source}->{exec}}) {
             print "running: $e\n";
-            system "cd $ROOT/$manifest->{make}->{root}; $e";
+            system "cd $ROOT/$make_root; $e";
         }
     }
 
     print "\npreparing environment...\n";
 
-    if (exists $manifest->{make}->{ENV}) {
-        for my $n (keys %{$manifest->{make}->{ENV}}) {
-            my $v = eval("\"$manifest->{make}->{ENV}->{$n}\"");
+    if (exists $make->{ENV}) {
+        for my $n (keys %{$make->{ENV}}) {
+            my $v = eval("\"$make->{ENV}->{$n}\"");
             print "$n=$v\n";
             $ENV{$n} = $v;
         }
     }
 
     if ($os eq 'mac') {
-        system('rm -rf temp/output/arm64/plugins temp/output/x86_64/plugins');
-        $ARCH='x86_64';
-        $ENV{CFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
-        $ENV{CXXFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
-        print "Building $package x86_64...\n";
-        build_plugin($package, $manifest, $ROOT, $out);
-        $ARCH='arm64';
-        $ENV{CFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
-        $ENV{CXXFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
-        print "Building $package arm64...\n";
-        build_plugin($package, $manifest, $ROOT, $out, 1);
-        $ARCH='universal';
+        if ($make->{type} eq 'custom') {
+            $ARCH='universal';
+            print "Building $package universal (custom)...\n";
+            build_plugin($package, $make, $ROOT, $out);
+        }
+        else {
+            system('rm -rf temp/output/arm64/plugins temp/output/x86_64/plugins');
+            $ARCH='x86_64';
+            $ENV{CFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
+            $ENV{CXXFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
+            print "Building $package x86_64...\n";
+            build_plugin($package, $make, $ROOT, $out);
+            $ARCH='arm64';
+            $ENV{CFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
+            $ENV{CXXFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
+            print "Building $package arm64...\n";
+            build_plugin($package, $make, $ROOT, $out, 1);
+            $ARCH='universal';
 
-        # make universal
-        system('cp -r temp/output/arm64 temp/output/universal') && die "Copy to temp/output/universal failed\n";
-        system('mkdir -p temp/output/universal/plugins') && die "Failed to create temp/output/universal/plugins\n";
-        system('rm temp/output/universal/plugins/*.dylib');
-        system("for f in temp/output/x86_64/plugins/*.dylib; do ff=`basename \$f`; lipo -create -output temp/output/universal/plugins/\$ff temp/output/x86_64/plugins/\$ff temp/output/arm64/plugins/\$ff; done") && die "lipo failed\n";
-        
+            # make universal
+            system('cp -r temp/output/arm64 temp/output/universal') && die "Copy to temp/output/universal failed\n";
+            system('mkdir -p temp/output/universal/plugins') && die "Failed to create temp/output/universal/plugins\n";
+            system('rm temp/output/universal/plugins/*.dylib');
+            system("for f in temp/output/x86_64/plugins/*.dylib; do ff=`basename \$f`; lipo -create -output temp/output/universal/plugins/\$ff temp/output/x86_64/plugins/\$ff temp/output/arm64/plugins/\$ff; done") && die "lipo failed\n";
+        }
     }
     else {
-        build_plugin($package, $manifest, $ROOT, $out);
+        build_plugin($package, $make, $ROOT, $out);
     }
 
     my $outdir = "temp/output/$ARCH/plugins";
@@ -327,7 +336,7 @@ for my $package (@packages) {
     # copy with custom paths
     my @extra_libpaths = ();
 
-    for my $copy (@{$manifest->{make}->{copy}}) {
+    for my $copy (@{$make->{copy}}) {
         my $path = "$outdir/$copy->{path}";
         push @extra_libpaths, $path;
         my $files = $copy->{files};
@@ -467,42 +476,48 @@ sub get_dest_filename {
 }
 
 sub build_plugin {
-    my ($package, $manifest, $ROOT, $out, $force_clean) = @_;
-    print "changing to: $ROOT/$manifest->{make}->{root}\n";
-    print "\ninvoking make\n";
-    if ($manifest->{make}->{type} eq 'make') {
+    my ($package, $make, $ROOT, $out, $force_clean) = @_;
+    my $make_root = $make->{root} // '';
+    print "changing to: $ROOT/$make_root\n";
+    print "\ninvoking $make->{type}\n";
+    if ($make->{type} eq 'make') {
         print "make clean...\n";
         if ($conf_use_cached_src || $force_clean) {
-            system ("cd $ROOT/$manifest->{make}->{root}; make clean");
+            system ("cd $ROOT/$make_root; make clean");
         }
         print "make...\n";
-        system ("cd $ROOT/$manifest->{make}->{root}; make") && die "make finished with an error\n";
+        system ("cd $ROOT/$make_root; make") && die "make finished with an error\n";
     }
-    elsif ($manifest->{make}->{type} eq 'autotools') {
-        system ("cd $ROOT/$manifest->{make}->{root}; make distclean") if $conf_use_cached_src;
-        if (exists $manifest->{make}->{bootstrap}) {
-            system ("cd $ROOT/$manifest->{make}->{root}; $manifest->{make}->{bootstrap}") && die "$manifest->{make}->{bootstrap} finished with an error\n";
+    elsif ($make->{type} eq 'autotools') {
+        system ("cd $ROOT/$make_root; make distclean") if $conf_use_cached_src;
+        if (exists $make->{bootstrap}) {
+            system ("cd $ROOT/$make_root; $make->{bootstrap}") && die "$make->{bootstrap} finished with an error\n";
         }
         my $conf_flags = $CONFIGURE_FLAGS // '';
-        if (exists $manifest->{make}->{configure_flags}) {
-            $conf_flags .= ' '.$manifest->{make}->{configure_flags};
+        if (exists $make->{configure_flags}) {
+            $conf_flags .= ' '.$make->{configure_flags};
         }
-        system ("cd $ROOT/$manifest->{make}->{root}; ./configure $conf_flags") && die "configure finished with an error\n";
+        system ("cd $ROOT/$make_root; ./configure $conf_flags") && die "configure finished with an error\n";
 
         # Windows libtool patch
-        if ($os eq 'windows' && -e "$ROOT/$manifest->{make}->{root}/libtool") {
+        if ($os eq 'windows' && -e "$ROOT/$make_root/libtool") {
             print "patching libtool...\n";
-            system ("sed -i.bak -r -e \"s/(allow_undefined=)yes/\\1no/\" $ROOT/$manifest->{make}->{root}/libtool") && die "libtool patch finished with an error\n";
+            system ("sed -i.bak -r -e \"s/(allow_undefined=)yes/\\1no/\" $ROOT/$make_root/libtool") && die "libtool patch finished with an error\n";
         }
 
-        system ("cd $ROOT/$manifest->{make}->{root}; make clean") if $conf_use_cached_src;
-        system ("cd $ROOT/$manifest->{make}->{root}; make") && die "make finished with an error\n";
+        system ("cd $ROOT/$make_root; make clean") if $conf_use_cached_src;
+        system ("cd $ROOT/$make_root; make") && die "make finished with an error\n";
     }
-    elsif ($manifest->{make}->{type} eq 'msbuild') {
-        system ("cd $ROOT/$manifest->{make}->{root}; MSYS2_ARG_CONV_EXCL=* powershell msbuild /m /p:Configuration=Release .") && die "msbuild finished with an error\n";
+    elsif ($make->{type} eq 'msbuild') {
+        system ("cd $ROOT/$make_root; MSYS2_ARG_CONV_EXCL=* powershell msbuild /m /p:Configuration=Release .") && die "msbuild finished with an error\n";
+    }
+    elsif ($make->{type} eq 'custom') {
+        my $cmd = $make->{command} or die "custom make type requires 'command'\n";
+        print "running: $cmd\n";
+        system ("cd $ROOT/$make_root; $cmd") && die "custom build finished with an error\n";
     }
     else {
-        die "make type '$manifest->{make}->{type}' is not supported\n";
+        die "make type '$make->{type}' is not supported\n";
     }
 
     next if $conf_nopackage;

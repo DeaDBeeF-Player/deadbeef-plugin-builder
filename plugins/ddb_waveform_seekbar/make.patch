@@ -1,19 +1,19 @@
 diff --git a/Makefile b/Makefile
-index a762261..32aa5ad 100644
+index 8f7e7be..610169a 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -36,8 +36,8 @@ GTK3_LIBS?=`pkg-config --libs gtk+-3.0`
- SQLITE_LIBS?=-lsqlite3
+ SQLITE_LIBS?=-lsqlite3 -lpthread -lm
  
  CC?=gcc
--CFLAGS+=-Wall -O2 -g -fPIC -std=c99 -D_GNU_SOURCE
--LDFLAGS+=-shared
-+CFLAGS+=-Wall -O2 -fPIC -std=c99 -D_GNU_SOURCE -lm
-+LDFLAGS+=-shared -lm
+-override CFLAGS+=-Wall -O2 -g -fPIC -std=c99 -D_GNU_SOURCE -Isrc -Isrc/gtkui
+-override LDFLAGS+=-shared
++override CFLAGS+=-Wall -O2 -fPIC -std=c99 -D_GNU_SOURCE -Isrc -Isrc/gtkui -lm
++override LDFLAGS+=-shared -lm
  
  GTK2_DIR?=gtk2
  GTK3_DIR?=gtk3
-@@ -52,8 +52,8 @@ define compile
+@@ -57,7 +57,7 @@ define compile_debug
  endef
  
  define link
@@ -21,4 +21,4 @@ index a762261..32aa5ad 100644
 +	$(CC) $(CFLAGS) $(LDFLAGS) $1 $2 $3 -o $@
  endef
  
- # Builds both GTK+2 and GTK+3 versions of the plugin.
+ define link_debug

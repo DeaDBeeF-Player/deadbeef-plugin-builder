@@ -1,11 +1,10 @@
 {
-    supported_platforms: ['linux'],
+    supported_platforms: ['linux', 'mac'],
     source: {
         type: "git",
-        url: "https://github.com/cboxdoerfer/ddb_waveform_seekbar.git",
+        url: "https://github.com/DeaDBeeF-Player/ddb_waveform_seekbar.git",
         patches: [
             "make.patch",
-            "bigendian.patch",
         ]
     },
     make: {
@@ -21,6 +20,14 @@
         out: [
             "gtk2/ddb_misc_waveform_GTK2.so",
             "gtk3/ddb_misc_waveform_GTK3.so"
+        ]
+    },
+    make_mac: {
+        type: "custom",
+        root: "/",
+        command: "xcodebuild -project ddb_waveform_seekbar.xcodeproj -scheme ddb_waveform_seekbar_cocoa -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build build",
+        out: [
+            "build/Build/Products/Release/ddb_waveform_seekbar_cocoa.dylib"
         ]
     }
 }

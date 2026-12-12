@@ -508,9 +508,6 @@ sub build_plugin {
         system ("cd $ROOT/$make_root; make clean") if $conf_use_cached_src;
         system ("cd $ROOT/$make_root; make") && die "make finished with an error\n";
     }
-    elsif ($make->{type} eq 'msbuild') {
-        system ("cd $ROOT/$make_root; MSYS2_ARG_CONV_EXCL=* powershell msbuild /m /p:Configuration=Release .") && die "msbuild finished with an error\n";
-    }
     elsif ($make->{type} eq 'custom') {
         my $cmd = $make->{command} or die "custom make type requires 'command'\n";
         print "running: $cmd\n";

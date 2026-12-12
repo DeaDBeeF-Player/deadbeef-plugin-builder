@@ -4,3 +4,4 @@ docker-artifacts
 static-deps
 temp
 tools/apbuild/apsymbols.h
+windows-cross

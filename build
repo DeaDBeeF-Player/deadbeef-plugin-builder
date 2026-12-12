@@ -82,9 +82,12 @@ elsif ($os eq 'linux') {
 }
 elsif ($os eq 'windows') {
     if ($ARCH eq 'x86_64') {
-        $LIBDIR="/mingw64/";
-        $CFLAGS="-I static-deps/lib-x86-64/include/";
-        $LDFLAGS="-Wl,--export-all-symbols"
+        $LIBDIR = $ENV{WINDOWS_CROSS_SYSROOT} || "/mingw64";
+        $CFLAGS = ($ENV{CFLAGS} ? "$ENV{CFLAGS} " : "") . "-I$ORIGIN/static-deps/lib-x86-64/include";
+        $LDFLAGS = ($ENV{LDFLAGS} ? "$ENV{LDFLAGS} " : "") . "-Wl,--export-all-symbols";
+        if ($^O ne 'msys' && $^O ne 'cygwin') {
+            $CONFIGURE_FLAGS = "--host=x86_64-w64-mingw32";
+        }
     }
     else {
         die "unknown arch $ARCH\n";
@@ -369,7 +372,18 @@ for my $package (@packages) {
             my $curr = $_;
             $curr = get_dest_filename($curr);
             print "getting plugin info: $outdir/$curr\n";
-            my $config = `$PLUGINFO $outdir/$curr`;
+            my $config;
+            if ($os eq 'windows' && $^O ne 'msys' && $^O ne 'cygwin') {
+                my $extra_winepath = join(';', @extra_libpaths);
+                if ($extra_winepath) {
+                    $ENV{WINEPATH} = ($ENV{WINEPATH} ? "$ENV{WINEPATH};" : "") . $extra_winepath;
+                }
+                $config = `WINEDEBUG=-all wine ${PLUGINFO}.exe $outdir/$curr 2>/dev/null`;
+                $config =~ s/\r\n/\n/g;
+            }
+            else {
+                $config = `$PLUGINFO $outdir/$curr`;
+            }
             if (!$?) {
                 my %conf_vars = parse_config ($config);
                 $ver = $conf_vars{version};
@@ -469,7 +483,7 @@ sub build_plugin {
         if (exists $manifest->{make}->{bootstrap}) {
             system ("cd $ROOT/$manifest->{make}->{root}; $manifest->{make}->{bootstrap}") && die "$manifest->{make}->{bootstrap} finished with an error\n";
         }
-        my $conf_flags = $CONFIGURE_FLAGS;
+        my $conf_flags = $CONFIGURE_FLAGS // '';
         if (exists $manifest->{make}->{configure_flags}) {
             $conf_flags .= ' '.$manifest->{make}->{configure_flags};
         }

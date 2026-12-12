@@ -42,20 +42,48 @@ case "$TRAVIS_OS_NAME" in
         ./build || exit 1
     ;;
     windows)
-        echo "Downgrading openssh"
-        wget http://repo.msys2.org/msys/x86_64/openssh-8.7p1-1-x86_64.pkg.tar.zst
-        pacman --noconfirm -U openssh-8.7p1-1-x86_64.pkg.tar.zst
+        LLVM_MINGW_VERSION="20261202"
+        export WINDOWS_CROSS_DIR="${WINDOWS_CROSS_DIR:-$PWD/windows-cross}"
+        mkdir -p "$WINDOWS_CROSS_DIR"
+
+        HOST_ARCH="$(uname -m)"
+        case "$HOST_ARCH" in
+            x86_64) LLVM_MINGW_ARCH="x86_64" ;;
+            aarch64|arm64) LLVM_MINGW_ARCH="aarch64" ;;
+            *)
+                echo "Unsupported host architecture: $HOST_ARCH"
+                exit 1
+                ;;
+        esac
+
+        if [ ! -d "$WINDOWS_CROSS_DIR/llvm-mingw" ]; then
+            echo "Downloading llvm-mingw..."
+            LLVM_MINGW_NAME="llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$LLVM_MINGW_ARCH"
+            wget -q "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_VERSION/$LLVM_MINGW_NAME.tar.xz" -O "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz" || exit 1
+            mkdir -p "$WINDOWS_CROSS_DIR/llvm-mingw"
+            tar xf "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz" -C "$WINDOWS_CROSS_DIR/llvm-mingw" --strip-components=1 || exit 1
+            rm -f "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz"
+        fi
+
+        echo "Extracting MSYS2 packages..."
+        python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
+            libzip dlfcn libblocksruntime-swift jansson gtk3 gtk2 mpg123 flac curl portaudio \
+            faad2 wavpack libvorbis libogg opusfile opus libsndfile libsamplerate zlib || exit 1
+
+        source ci_scripts/windows_cross_env.sh
+
         echo "downloading deadbeef headers..."
         mkdir -p temp
         mkdir -p static-deps/lib-x86-64/include
-        curl -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2
+        if [ ! -f temp/ddb-headers-latest.tar.bz2 ]; then
+            curl -s -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2 || exit 1
+        fi
         echo "unpacking deadbeef headers..."
-        $mingw64 tar jxf temp/ddb-headers-latest.tar.bz2 -C static-deps/lib-x86-64/include/ || exit 1
+        tar jxf temp/ddb-headers-latest.tar.bz2 -C static-deps/lib-x86-64/include/ || exit 1
+        tar jxf temp/ddb-headers-latest.tar.bz2 -C "$WINDOWS_CROSS_SYSROOT/include/" || exit 1
         echo "compiling deadbeef pluginfo..."
-        $mingw64 make -C tools/pluginfo/ || exit 1
+        make -C tools/pluginfo/ || exit 1
         echo "building for Windows x86_64..."
-        $mingw64 ./build --arch=x86_64 || exit 1
-        echo "converting .descr files to Unix format..."
-        $mingw64 dos2unix temp/output/x86_64/*.descr
+        ./build --os=windows --arch=x86_64 || exit 1
     ;;
 esac

@@ -4,6 +4,7 @@
         url: "https://github.com/carlosanunes/deadbeef_vfs_archive_reader",
         patches: [
             "ext_flags.patch",
+            "crc_ptr_cast.patch",
         ]
     },
     make: {

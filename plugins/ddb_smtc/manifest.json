@@ -2,13 +2,13 @@
     supported_platforms: ['windows'],
     source: {
         type: "git",
-        url: "https://github.com/DeaDBeeF-for-Windows/ddb_smtc",
+        url: "https://github.com/DeaDBeeF-Player/ddb_smtc",
     },
     make: {
-        type: "msbuild",
+        type: "make",
         root: "/",
         out: [
-            "x64/Release/ddb_smtc.dll"
+            "ddb_smtc.dll"
         ]
     }
 }

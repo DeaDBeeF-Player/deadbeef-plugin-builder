@@ -1,0 +1,13 @@
+diff --git a/src/fex/unrar/crc.cpp b/src/fex/unrar/crc.cpp
+index 1111111..2222222 100644
+--- a/src/fex/unrar/crc.cpp
++++ b/src/fex/unrar/crc.cpp
+@@ -28,7 +28,7 @@ uint CRC(uint StartCRC,const void *Addr,size_t Size)
+ 	#pragma warning( disable : 4311 )
+ #endif
+ 
+-	while (Size>0 && ((long)Data & 7))
++	while (Size>0 && ((size_t)Data & 7))
+ 	{
+ 		StartCRC=CRCTab[(byte)(StartCRC^Data[0])]^(StartCRC>>8);
+ 		Size--;

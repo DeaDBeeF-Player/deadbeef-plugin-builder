@@ -1,6 +1,6 @@
-CC:=gcc
+CC?=gcc
 CFLAGS+=-Wall
-LDFLAGS:=-lpthread -ldl -lm
+LDFLAGS+=-lpthread -ldl -lm
 
 SUFFIX=
 ifeq ($(OS),Windows_NT)

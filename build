@@ -393,7 +393,7 @@ for my $package (@packages) {
                 if ($extra_winepath) {
                     $ENV{WINEPATH} = ($ENV{WINEPATH} ? "$ENV{WINEPATH};" : "") . $extra_winepath;
                 }
-                $config = `WINEDEBUG=-all wine ${PLUGINFO}.exe $outdir/$curr 2>/dev/null`;
+                $config = `WINEDEBUG=-all wine ${PLUGINFO}.exe $outdir/$curr`;
                 $config =~ s/\r\n/\n/g;
             }
             else {

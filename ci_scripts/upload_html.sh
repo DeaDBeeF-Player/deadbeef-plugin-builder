@@ -30,11 +30,10 @@ OUTDIR=temp/output
 
 case "$TRAVIS_OS_NAME" in
     linux)
-        echo Generating html ...
-        cat web/header.html >$OUTDIR/web/plugins.html
-        cat web/plugins-head.html >>$OUTDIR/web/plugins.html
-        cat $OUTDIR/web/plugins-content.html >>$OUTDIR/web/plugins.html
-        cat web/footer.html >>$OUTDIR/web/plugins.html
+        if [ ! -f "$OUTDIR/web/plugins.html" ]; then
+            echo Generating html ...
+            ./build-html || exit 1
+        fi
 
         echo Uploading html ...
         rsync -a -e "$SSHOPTS" $OUTDIR/web/plugins.html waker,deadbeef@web.sourceforge.net:/home/groups/d/de/deadbeef/htdocs/ || exit 1

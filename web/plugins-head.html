@@ -1,40 +1,25 @@
 <h1 id="plugins">Plugins</h1>
 
-<p>The plugins are additional components, that can extend the DeaDBeeF player with new features.
-See below for description of what each plugin does.</p>
+<p>The plugins are additional components that can extend the DeaDBeeF player with new features.
+See below for a description of what each plugin does.</p>
 
-<h2 id="disclaimer">Disclaimer</h2>
+<div id="plugins-app" style="display:none">
+  <div class="platform-hero" id="installation">
+    <div class="platform-hero-label">Choose your platform &amp; architecture</div>
+    <div class="platform-tabs" id="platform-tabs"></div>
+    <div class="context-install" id="context-install"></div>
+  </div>
 
-<p>This software is provided &#8216;as-is&#8217;, without any express or implied
-warranty. In no event will the authors of DeaDBeeF Player be held
-liable for any damages arising from the use of this software.</p>
+  <div class="list-toolbar">
+    <div class="list-toolbar-left">
+      <span id="list-count"></span>
+      <label class="toggle-unavailable">
+        <input type="checkbox" id="show-unavailable">
+        Show plugins unavailable for this platform
+      </label>
+    </div>
+    <input type="search" id="plugin-search" class="plugin-search-input" placeholder="Search plugins...">
+  </div>
 
-<p>Unless stated otherwise, the plugins listed here have not been
-made by DeaDBeeF Player developers.</p>
-
-<p>Please refer to the licensing/copyright information of each
-specific plugin for additional information.</p>
-
-<h2 id="installation">Installation</h2>
-
-<h3 id="linux-install">GNU/Linux</h2>
-
-<p>Download and extract .zip into <code>~/.local/lib/deadbeef/</code></p>
-<p><small>NOTE: You may need to create this folder yourself, if it's not there</small></p>
-
-<p>In the portable builds, it&#8217;s possible to unzip directly into deadbeef folder.</p>
-
-<h3 id="windows-install">Windows</h2>
-
-<p>Download and extract .zip into <code>%APPDATA%/deadbeef/</code></p>
-<p><small>NOTE: You may need to create this folder yourself, if it's not there</small></p>
-
-<p>In the portable builds, it&#8217;s possible to unzip directly into deadbeef folder.</p>
-
-<h3 id="mac-install">macOS</h3>
-
-<p>Download and unpack zip, then copy *.dylib files into <code>~/Library/Application Support/Deadbeef/Plugins</code></p>
-
-<h2 id="informationforplugindevelopers">Information for plugin developers</h2>
-
-<p>If you want your plugin to appear here, please refer to <a href="https://github.com/Alexey-Yakovenko/deadbeef-plugin-builder">DeaDBeeF Plugin Builder</a> page.</p>
+  <div class="plugin-list" id="plugin-list"></div>
+</div>

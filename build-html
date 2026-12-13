@@ -2,99 +2,162 @@
 use strict;
 use warnings;
 
+use FindBin qw($Bin);
+use lib "$Bin/perl_lib";
+BEGIN { $ENV{PERL_JSON_BACKEND} = 0 }
+use JSON -support_by_pp;
 use Data::Dumper;
 
-my @packages = split (/\n/, `ls plugins`);
+chdir($Bin) || die "Failed to chdir to $Bin: $!\n";
+
+opendir(my $dh, 'plugins') || die "Failed to open plugins dir: $!\n";
+my @packages = sort grep { !/^\./ } readdir($dh);
+closedir($dh);
 
 mkdir 'temp';
 mkdir 'temp/output';
 mkdir 'temp/output/web';
 
-my $fname = 'temp/output/web/plugins-content.html';
+my @arch_dirs = ('i686', 'x86_64', 'arm64', 'aarch64', 'universal');
+my $sf_base = 'http://sourceforge.net/projects/deadbeef/files/plugins';
 
-open F,">$fname" || die "Failed to open $fname\n";
+my @plugins;
+my @noscript_rows;
 
-print F "<table class='table'><tr><th scope='col'>Name</th><th scope='col'>Revision</th><th scope='col'>Download</th><th scope='col'>Description</th></tr>\n";
-
-foreach (@packages) {
+foreach my $package (@packages) {
     my %conf = ();
-    my $package = $_;
-    my $descr_fname = "temp/output/i686/$package.descr";
-    if (-e $descr_fname) {
-        print "Found $descr_fname\n";
-        local $/;
-        open CONF,"<$descr_fname" || die "Failed to open $descr_fname\n";
-        my %i686_conf = parse_config (<CONF>);
-        close CONF;
-        map ({$conf{$_} = $i686_conf{$_}} keys %i686_conf);
-    }
-    $descr_fname = "temp/output/x86_64/$package.descr";
-    if (-e $descr_fname) {
-        print "Found $descr_fname\n";
-        local $/;
-        open CONF,"<$descr_fname" || die "Failed to open $descr_fname\n";
-        my %x86_64_conf = parse_config (<CONF>);
-        close CONF;
-        map ({$conf{$_} = $x86_64_conf{$_}} keys %x86_64_conf);
-    }
-    $descr_fname = "temp/output/universal/$package.descr";
-    if (-e $descr_fname) {
-        print "Found $descr_fname\n";
-        local $/;
-        open CONF,"<$descr_fname" || die "Failed to open $descr_fname\n";
-        my %x86_64_conf = parse_config (<CONF>);
-        close CONF;
-        map ({$conf{$_} = $x86_64_conf{$_}} keys %x86_64_conf);
+    foreach my $arch (@arch_dirs) {
+        my $descr_fname = "temp/output/$arch/$package.descr";
+        if (-e $descr_fname) {
+            print "Found $descr_fname\n";
+            my %arch_conf = parse_config(read_file($descr_fname));
+            $conf{$_} = $arch_conf{$_} for keys %arch_conf;
+        }
     }
 
-    print "Plugin descr:\n" . Dumper (\%conf) . "\n";
+    print "Plugin descr:\n" . Dumper(\%conf) . "\n";
 
-    if (exists $conf{name}) {
-        print "reading $conf{name}\n";
-        my $descr = $conf{descr};
-        if (!$descr) {
-            print "null descr!\n";
-            print Dumper(\%conf)."\n";
-            next;
-        }
-        $descr =~ s/\n/<br\/>/g;
-
-        my $links = '';
-        if ($conf{fname_linux_i686}) {
-            if ($links) {
-                $links .= '<br/>';
-            }
-            $links .= "<a href='http://sourceforge.net/projects/deadbeef/files/plugins/i686/$conf{fname_linux_i686}/download'>Linux&nbsp;(i686)</a>";
-        }
-        if ($conf{fname_linux_x86_64}) {
-            if ($links) {
-                $links .= '<br/>';
-            }
-            $links .= "<a href='http://sourceforge.net/projects/deadbeef/files/plugins/x86_64/$conf{fname_linux_x86_64}/download'>Linux</a>";
-        }
-        if ($conf{fname_mac_universal}) {
-            if ($links) {
-                $links .= '<br/>';
-            }
-            $links .= "<a href='http://sourceforge.net/projects/deadbeef/files/plugins/mac/$conf{fname_mac_universal}/download'>macOS</a>";
-        }
-        if ($conf{fname_windows_x86_64}) {
-            if ($links) {
-                $links .= '<br/>';
-            }
-            $links .= "<a href='http://sourceforge.net/projects/deadbeef/files/plugins/x86_64/$conf{fname_windows_x86_64}/download'>Windows</a>";
-        }
-
-        print F "<tr><td scope='row' valign='top'><a href='$conf{website}'>$conf{name}</a></td><td scope='row' valign='top'>$conf{revision}</td><td scope='row' valign='top'> $links</td><td scope='row' valign='top'>$descr</td></tr>\n";
-    }
-    else {
+    if (!exists $conf{name}) {
         print STDERR "skipping plugin $package (bad .descr)\n";
+        next;
     }
+
+    print "reading $conf{name}\n";
+    my $descr = $conf{descr};
+    if (!$descr) {
+        print "null descr!\n";
+        print Dumper(\%conf) . "\n";
+        next;
+    }
+
+    my %downloads;
+    my @noscript_links;
+
+    if ($conf{fname_linux_i686}) {
+        my $url = "$sf_base/i686/$conf{fname_linux_i686}/download";
+        $downloads{linux_i686} = $url;
+        push @noscript_links, "<a href='" . escape_html($url) . "'>Linux&nbsp;i686</a>";
+    }
+    if ($conf{fname_linux_x86_64}) {
+        my $url = "$sf_base/x86_64/$conf{fname_linux_x86_64}/download";
+        $downloads{linux_x86_64} = $url;
+        push @noscript_links, "<a href='" . escape_html($url) . "'>Linux&nbsp;x86_64</a>";
+    }
+    if ($conf{fname_linux_arm64} || $conf{fname_linux_aarch64}) {
+        my $fname = $conf{fname_linux_arm64} || $conf{fname_linux_aarch64};
+        my $url = "$sf_base/arm64/$fname/download";
+        $downloads{linux_arm64} = $url;
+        push @noscript_links, "<a href='" . escape_html($url) . "'>Linux&nbsp;arm64</a>";
+    }
+    if ($conf{fname_mac_universal}) {
+        my $url = "$sf_base/mac/$conf{fname_mac_universal}/download";
+        $downloads{macos} = $url;
+        push @noscript_links, "<a href='" . escape_html($url) . "'>macOS</a>";
+    }
+    if ($conf{fname_windows_x86_64}) {
+        my $url = "$sf_base/x86_64/$conf{fname_windows_x86_64}/download";
+        $downloads{windows} = $url;
+        push @noscript_links, "<a href='" . escape_html($url) . "'>Windows</a>";
+    }
+
+    push @plugins, {
+        name      => $conf{name},
+        website   => $conf{website}  // '',
+        revision  => $conf{revision} // '',
+        descr     => $descr,
+        downloads => \%downloads,
+    };
+
+    my $descr_html = escape_html($descr);
+    $descr_html =~ s/\n/<br\/>/g;
+    my $links_html = join('<br/>', @noscript_links);
+    push @noscript_rows,
+        "<tr><td><a href='" . escape_html($conf{website} // '') . "'>" . escape_html($conf{name}) . "</a></td>" .
+        "<td>" . escape_html($conf{revision} // '') . "</td>" .
+        "<td>$links_html</td>" .
+        "<td>$descr_html</td></tr>\n";
 }
 
-print F "</table>\n";
+my $json = JSON->new->canonical->encode(\@plugins);
+$json =~ s{</}{<\\/}g;
 
-close F;
+my $content_html = "<script id=\"plugins-data\" type=\"application/json\">\n$json\n</script>\n";
+$content_html .= "<noscript>\n<table class='table'><tr><th scope='col'>Name</th><th scope='col'>Revision</th><th scope='col'>Download</th><th scope='col'>Description</th></tr>\n";
+$content_html .= join('', @noscript_rows);
+$content_html .= "</table>\n</noscript>\n";
+
+my $content_fname = 'temp/output/web/plugins-content.html';
+write_file($content_fname, $content_html);
+
+# Assemble full standalone plugins.html from web/ files
+my $header = read_file('web/header.html');
+my $css    = read_file('web/plugins.css');
+my $head   = read_file('web/plugins-head.html');
+my $foot   = read_file('web/plugins-foot.html');
+my $js     = read_file('web/plugins.js');
+my $footer = read_file('web/footer.html');
+
+my $style_block = "<style>\n$css</style>\n";
+if ($header !~ s{</head>}{$style_block</head>}i) {
+    $header .= $style_block;
+}
+
+my $full_html = $header
+    . $head
+    . $content_html
+    . $foot
+    . "<script>\n$js</script>\n"
+    . $footer;
+
+my $out_fname = 'temp/output/web/plugins.html';
+write_file($out_fname, $full_html);
+print "Generated $out_fname (" . scalar(@plugins) . " plugins)\n";
+
+sub read_file {
+    my ($path) = @_;
+    local $/;
+    open(my $fh, '<', $path) || die "Failed to open $path: $!\n";
+    my $data = <$fh>;
+    close($fh);
+    return $data;
+}
+
+sub write_file {
+    my ($path, $data) = @_;
+    open(my $fh, '>', $path) || die "Failed to open $path: $!\n";
+    print $fh $data;
+    close($fh);
+}
+
+sub escape_html {
+    my ($s) = @_;
+    $s =~ s/&/&amp;/g;
+    $s =~ s/</&lt;/g;
+    $s =~ s/>/&gt;/g;
+    $s =~ s/"/&quot;/g;
+    $s =~ s/'/&#39;/g;
+    return $s;
+}
 
 sub parse_config {
     $_ = shift;

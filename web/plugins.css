@@ -1,0 +1,356 @@
+/* DeaDBeeF Plugins Page — Platform Selector Layout */
+
+.platform-hero {
+  background: #2e3338;
+  border: 1px solid #1c1e22;
+  border-radius: 6px;
+  padding: 16px 18px;
+  margin: 18px 0 20px;
+}
+
+.platform-hero-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9aa3ab;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.platform-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.platform-tab {
+  background: #23272c;
+  border: 1px solid #383e46;
+  border-radius: 5px;
+  padding: 10px 12px;
+  color: #c8c8c8;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.platform-tab:hover {
+  background: #323840;
+  border-color: #535c68;
+  color: #fff;
+}
+
+.platform-tab.active {
+  background: #24464f;
+  border-color: #78ccd4;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(120, 204, 212, 0.35);
+}
+
+.platform-tab-icon {
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.platform-tab-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.platform-tab-sub {
+  font-size: 11px;
+  color: #9aa3ab;
+  margin-top: 2px;
+}
+
+.platform-tab.active .platform-tab-sub {
+  color: #b7e6eb;
+}
+
+.context-install {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #202429;
+  font-size: 13px;
+  color: #c0c6cc;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.context-install-badge {
+  background: #212529;
+  border: 1px solid #3a4048;
+  color: #9dd;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.context-install code {
+  background: #1d2024;
+  color: #9dd;
+  padding: 1px 5px;
+  font-size: 12px;
+  border-radius: 3px;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.list-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #9aa3ab;
+}
+
+.toggle-unavailable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: normal;
+  margin: 0;
+  color: #b8bfc6;
+}
+
+.plugin-search-input {
+  background: #1f2327;
+  color: #e6e6e6;
+  border: 1px solid #3c424a;
+  border-radius: 4px;
+  padding: 6px 11px;
+  font-size: 13px;
+  width: 250px;
+  max-width: 100%;
+}
+
+.plugin-search-input:focus {
+  outline: none;
+  border-color: #9dd;
+}
+
+.plugin-list {
+  border: 1px solid #1c1e22;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2e3338;
+}
+
+.plugin-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 16px;
+  border-top: 1px solid #202429;
+  transition: background 0.1s ease;
+}
+
+.plugin-row:first-child {
+  border-top: none;
+}
+
+.plugin-row:hover {
+  background: #343a40;
+}
+
+.plugin-row.is-unavailable {
+  opacity: 0.62;
+  background: #292d32;
+}
+
+@media (max-width: 767px) {
+  .plugin-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.plugin-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.plugin-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.plugin-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #9dd;
+}
+
+.plugin-name:hover {
+  color: #c8f2f2;
+}
+
+.rev-chip {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #98a1aa;
+  background: #212529;
+  border: 1px solid #363c44;
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+
+.plugin-desc {
+  font-size: 13.5px;
+  color: #c2c7cc;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.desc-more summary {
+  cursor: pointer;
+  color: #9dd;
+  font-size: 12.5px;
+  margin-top: 5px;
+  display: inline-block;
+}
+
+.desc-more-body {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #22262b;
+  border: 1px solid #1c1e22;
+  border-radius: 4px;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  color: #b8bfc6;
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.plugin-action {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 205px;
+}
+
+@media (max-width: 767px) {
+  .plugin-action {
+    align-items: flex-start;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.primary-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: #2b5963;
+  border: 1px solid #59a6b0;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  width: 100%;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.primary-dl-btn:hover {
+  background: #356e7a;
+  transform: translateY(-1px);
+}
+
+.unavailable-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: #23272c;
+  border: 1px dashed #454c54;
+  color: #889199;
+  font-size: 12px;
+  width: 100%;
+}
+
+.other-builds {
+  font-size: 11.5px;
+  color: #879098;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 767px) {
+  .other-builds {
+    justify-content: flex-start;
+  }
+}
+
+.other-builds a {
+  color: #93b7bc;
+  text-decoration: none;
+}
+
+.other-builds a:hover {
+  color: #c5f0f5;
+  text-decoration: underline;
+}
+
+.plugin-empty {
+  padding: 32px;
+  text-align: center;
+  color: #8c959d;
+}
+
+.plugins-footer-notes {
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: #282c31;
+  border: 1px solid #1c1e22;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: #9aa3ab;
+  line-height: 1.5;
+}
+
+.plugins-footer-notes h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4d9de;
+}
+
+.plugins-footer-notes p:last-child {
+  margin-bottom: 0;
+}

@@ -17,11 +17,10 @@ case "$TRAVIS_OS_NAME" in
     ;;
     osx)
         echo "downloading deadbeef headers..."
-        mkdir -p temp
-        mkdir -p static-deps/lib-x86-64/include
+        mkdir -p temp/ddb-headers
         curl -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2
         echo "unpacking deadbeef headers..."
-        tar jxf temp/ddb-headers-latest.tar.bz2 -C static-deps/lib-x86-64/include/ || exit 1
+        tar jxf temp/ddb-headers-latest.tar.bz2 -C temp/ddb-headers/ || exit 1
         echo "compiling deadbeef pluginfo..."
         mkdir -p tools/pluginfo/x86_64
         mkdir -p tools/pluginfo/arm64
@@ -64,13 +63,12 @@ case "$TRAVIS_OS_NAME" in
         source ci_scripts/windows_cross_env.sh
 
         echo "downloading deadbeef headers..."
-        mkdir -p temp
-        mkdir -p static-deps/lib-x86-64/include
+        mkdir -p temp/ddb-headers
         if [ ! -f temp/ddb-headers-latest.tar.bz2 ]; then
             curl -s -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2 || exit 1
         fi
         echo "unpacking deadbeef headers..."
-        tar jxf temp/ddb-headers-latest.tar.bz2 -C static-deps/lib-x86-64/include/ || exit 1
+        tar jxf temp/ddb-headers-latest.tar.bz2 -C temp/ddb-headers/ || exit 1
         tar jxf temp/ddb-headers-latest.tar.bz2 -C "$WINDOWS_CROSS_SYSROOT/include/" || exit 1
         echo "compiling deadbeef pluginfo..."
         make -C tools/pluginfo/ || exit 1

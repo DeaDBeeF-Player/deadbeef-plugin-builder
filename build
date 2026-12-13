@@ -36,6 +36,7 @@ if ($help) {
 my $ORIGIN=$FindBin::Bin;
 chdir($ORIGIN);
 my $LIBDIR="";
+my $HEADERS_DIR="";
 my $CFLAGS="";
 my $LDFLAGS="";
 my $CONFIGURE_FLAGS;
@@ -62,12 +63,13 @@ if (!defined $ARCH) {
 }
 
 if ($os eq 'mac') {
-    $LIBDIR="$ORIGIN/static-deps/lib-x86-64";
+    $HEADERS_DIR="$ORIGIN/temp/ddb-headers";
 }
 elsif ($os eq 'linux') {
     if ($ARCH eq 'i686') {
         $MULTILIB_DIR='i386-linux-gnu';
         $LIBDIR="$ORIGIN/static-deps/lib-x86-32";
+        $HEADERS_DIR="$LIBDIR/include";
         $CFLAGS="-m32 -I$LIBDIR/include/$MULTILIB_DIR";
         $CONFIGURE_FLAGS = "--build=i686-unknown-linux-gnu";
         $LDFLAGS="-L$LIBDIR/lib -L$LIBDIR/lib/$MULTILIB_DIR";
@@ -75,6 +77,7 @@ elsif ($os eq 'linux') {
     elsif ($ARCH eq 'x86_64') {
         $MULTILIB_DIR='x86_64-linux-gnu';
         $LIBDIR="$ORIGIN/static-deps/lib-x86-64";
+        $HEADERS_DIR="$LIBDIR/include";
         $CFLAGS="-m64 -fPIC -I$LIBDIR/include/$MULTILIB_DIR";
         $CONFIGURE_FLAGS="--build=x86_64-unknown-linux-gnu";
         $LDFLAGS="-L$LIBDIR/lib -L$LIBDIR/lib/$MULTILIB_DIR";
@@ -83,7 +86,8 @@ elsif ($os eq 'linux') {
 elsif ($os eq 'windows') {
     if ($ARCH eq 'x86_64') {
         $LIBDIR = $ENV{WINDOWS_CROSS_SYSROOT} || "/mingw64";
-        $CFLAGS = ($ENV{CFLAGS} ? "$ENV{CFLAGS} " : "") . "-I$ORIGIN/static-deps/lib-x86-64/include";
+        $HEADERS_DIR = "$ORIGIN/temp/ddb-headers";
+        $CFLAGS = ($ENV{CFLAGS} ? "$ENV{CFLAGS} " : "") . "-I$HEADERS_DIR";
         $LDFLAGS = ($ENV{LDFLAGS} ? "$ENV{LDFLAGS} " : "") . "-Wl,--export-all-symbols";
         if ($^O ne 'msys' && $^O ne 'cygwin') {
             $CONFIGURE_FLAGS = "--host=x86_64-w64-mingw32";
@@ -166,15 +170,17 @@ elsif ($os eq 'windows') {
 }
 
 
-if (-e "$LIBDIR/include/deadbeef/deadbeef.h") {
+if (-e "$HEADERS_DIR/deadbeef/deadbeef.h") {
     print "deadbeef.h exists, delete for redownload\n";
 }
 else {
-    system ("mkdir -p $LIBDIR/include");
+    system ("mkdir -p $HEADERS_DIR");
     mkdir "temp";
-    system ('curl -s -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2') && die "failed to download ddb-headers-latest.tar.bz2\n";
+    if (!-e "temp/ddb-headers-latest.tar.bz2") {
+        system ('curl -s -L http://sourceforge.net/projects/deadbeef/files/staticdeps/ddb-headers-latest.tar.bz2/download -o temp/ddb-headers-latest.tar.bz2') && die "failed to download ddb-headers-latest.tar.bz2\n";
+    }
     print "unpacking deadbeef headers...\n";
-    system ("tar jxf temp/ddb-headers-latest.tar.bz2 -C $LIBDIR/include/") && die "Failed to unpack temp/ddb-headers-latest.tar.bz2\n";
+    system ("tar jxf temp/ddb-headers-latest.tar.bz2 -C $HEADERS_DIR/") && die "Failed to unpack temp/ddb-headers-latest.tar.bz2\n";
 }
 
 my %CLEAN_ENV = %ENV;
@@ -309,13 +315,13 @@ for my $package (@packages) {
         else {
             system('rm -rf temp/output/arm64/plugins temp/output/x86_64/plugins');
             $ARCH='x86_64';
-            $ENV{CFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
-            $ENV{CXXFLAGS}="-arch x86_64 -fPIC -I$LIBDIR/include";
+            $ENV{CFLAGS}="-arch x86_64 -fPIC -I$HEADERS_DIR";
+            $ENV{CXXFLAGS}="-arch x86_64 -fPIC -I$HEADERS_DIR";
             print "Building $package x86_64...\n";
             build_plugin($package, $make, $ROOT, $out);
             $ARCH='arm64';
-            $ENV{CFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
-            $ENV{CXXFLAGS}="-arch arm64 -fPIC -I$LIBDIR/include";
+            $ENV{CFLAGS}="-arch arm64 -fPIC -I$HEADERS_DIR";
+            $ENV{CXXFLAGS}="-arch arm64 -fPIC -I$HEADERS_DIR";
             print "Building $package arm64...\n";
             build_plugin($package, $make, $ROOT, $out, 1);
             $ARCH='universal';

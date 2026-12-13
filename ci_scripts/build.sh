@@ -58,7 +58,7 @@ case "$TRAVIS_OS_NAME" in
         echo "Extracting MSYS2 packages..."
         python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
             libzip dlfcn libblocksruntime-swift jansson gtk3 gtk2 mpg123 flac curl portaudio \
-            faad2 wavpack libvorbis libogg opusfile opus libsndfile libsamplerate zlib || exit 1
+            faad2 wavpack libvorbis libogg opusfile opus libsndfile libsamplerate zlib sqlite3 || exit 1
 
         WINEDEBUG=-all wineboot --init
         source ci_scripts/windows_cross_env.sh

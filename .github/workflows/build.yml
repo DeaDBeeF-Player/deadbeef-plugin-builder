@@ -35,8 +35,7 @@ jobs:
     - name: Upload for Linux
       run: TRAVIS_OS_NAME=linux ci_scripts/upload.sh
       env:
-        gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-        gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+        SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
     - name: Upload linux plugin descriptors
       uses: actions/upload-artifact@v4
       with:
@@ -55,8 +54,7 @@ jobs:
       run: TRAVIS_OS_NAME=osx ci_scripts/build.sh
     - name: Upload for macOS
       env:
-          gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-          gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
       run: TRAVIS_OS_NAME=osx ci_scripts/upload.sh
     - name: Upload macOS plugin descriptors
       uses: actions/upload-artifact@v4
@@ -82,8 +80,7 @@ jobs:
       run: TRAVIS_OS_NAME=windows ci_scripts/build.sh
     - name: Upload for Windows
       env:
-          gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-          gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
       run: TRAVIS_OS_NAME=windows ci_scripts/upload.sh
     - name: Upload windows plugin descriptors
       uses: actions/upload-artifact@v4
@@ -114,8 +111,7 @@ jobs:
         merge-multiple: true
     - name: Build and Upload HTML
       run: |
-        TRAVIS_OS_NAME=linux gh_ed25519_key= gh_ed25519_iv= ci_scripts/build_html.sh
+        TRAVIS_OS_NAME=linux SF_SSH_KEY= ci_scripts/build_html.sh
         TRAVIS_OS_NAME=linux ci_scripts/upload_html.sh
       env:
-        gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-        gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+        SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}

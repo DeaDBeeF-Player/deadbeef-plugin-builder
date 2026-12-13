@@ -18,6 +18,18 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: true
+    - name: Fetch static-deps
+      uses: dawidd6/action-download-artifact@v6
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        repo: DeaDBeeF-Player/deadbeef-staticdeps
+        workflow: linuxbuild.yml
+        name: ddb-static-deps-latest.tar.bz2
+        branch: master
+    - name: Unpack static-deps
+      run: |
+        mkdir -p static-deps
+        tar jxf ddb-static-deps-latest.tar.bz2 -C static-deps
     - name: Build for Linux
       run: TRAVIS_OS_NAME=linux ci_scripts/build.sh
     - name: Upload for Linux

@@ -1,11 +1,46 @@
-</div> <!-- main content col -->
-</div> <!-- main content row -->
-<div class="row" style="margin-top:100px">
-    <div class="col col-md-offset-1 col-md-10">
-        <p class="text-center">Copyright © 2009-2026 Oleksiy Yakovenko and other contributors.</p>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>Copyright &copy; 2009-2026 Oleksiy Yakovenko and other contributors.</div>
+    <div class="footer-links">
+      <a target="_blank" rel="noopener" href="https://sourceforge.net/projects/deadbeef/">SourceForge</a>
+      <form action="https://www.paypal.com/donate" method="post" target="_top">
+        <input type="hidden" name="business" value="FXQS4HMBFMSYW" />
+        <input type="hidden" name="no_recurring" value="0" />
+        <input type="hidden" name="item_name" value="Thanks for continued support of DeaDBeeF player development. Your donations are always greatly appreciated!" />
+        <input type="hidden" name="currency_code" value="USD" />
+        <button type="submit" class="footer-donate-btn" title="PayPal - The safer, easier way to pay online!">Donate via PayPal</button>
+      </form>
+      <a href="/rss.rss">RSS Feed</a>
+      <a target="_blank" rel="noopener" href="https://github.com/DeaDBeeF-Player/deadbeef">GitHub</a>
     </div>
-</div>
-</div> <!-- main container -->
+  </div>
+</footer>
+<script>
+(function() {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle-btn');
+  if (!btn) return;
+  function syncLabel() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.textContent = dark ? 'Light Mode' : 'Dark Mode';
+  }
+  syncLabel();
+  btn.addEventListener('click', function() {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('deadbeef-theme', next); } catch (e) {}
+    syncLabel();
+  });
+  var menuBtn = document.getElementById('menu-toggle-btn');
+  var nav = document.getElementById('site-nav');
+  if (menuBtn && nav) {
+    menuBtn.addEventListener('click', function() {
+      nav.classList.toggle('open');
+    });
+  }
+})();
+</script>
 <script type="text/javascript">
 var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
 document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));

@@ -25,8 +25,8 @@ case "$TRAVIS_OS_NAME" in
         mkdir -p tools/pluginfo/x86_64
         mkdir -p tools/pluginfo/arm64
         mkdir -p tools/pluginfo/universal
-        CFLAGS="-arch x86_64" make x86_64 -C tools/pluginfo/ || exit 1
-        CFLAGS="-arch arm64" make arm64 -C tools/pluginfo/ || exit 1
+        CFLAGS="-arch x86_64" make x86_64 -C tools/pluginfo/ HEADERS=../../temp/ddb-headers || exit 1
+        CFLAGS="-arch arm64" make arm64 -C tools/pluginfo/ HEADERS=../../temp/ddb-headers || exit 1
         lipo -create -output tools/pluginfo/universal/pluginfo tools/pluginfo/x86_64/pluginfo tools/pluginfo/arm64/pluginfo
         echo "building for Mac Universal..."
         ./build || exit 1

@@ -181,7 +181,7 @@
 
       var actionHtml = '';
       if (primaryUrl) {
-        actionHtml += '<a class="primary-dl-btn" href="' + escapeHtml(primaryUrl) + '">' +
+        actionHtml += '<a class="primary-dl-btn" target="_blank" rel="noopener" href="' + escapeHtml(primaryUrl) + '">' +
           ICONS.download + '<span>Download (' + escapeHtml(current.label) + ')</span></a>';
       } else {
         actionHtml += '<div class="unavailable-pill">Not built for ' + escapeHtml(current.label) + '</div>';

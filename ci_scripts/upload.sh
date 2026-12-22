@@ -20,6 +20,10 @@ unset SF_SSH_KEY
 
 SSHOPTS="ssh -o StrictHostKeyChecking=no -v"
 
+# Only files are uploaded, so -a without -r (-lptgoD): with -r the macOS rsync
+# (openrsync) also sends --dirs, which SourceForge's rsyncsh rejects.
+RSYNCOPTS="-lptgoD"
+
 if [ ! -z $GITHUB_REF ]; then
     TRAVIS_BRANCH=${GITHUB_REF#"refs/heads/"}
     echo "Ref: $GITHUB_REF"
@@ -32,18 +36,18 @@ case "$TRAVIS_OS_NAME" in
     linux)
         echo Uploading Linux artifacts...
 #        echo i686 ...
-#        rsync -a -e "$SSHOPTS" $OUTDIR/i686/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/i686 || exit 1
+#        rsync $RSYNCOPTS -e "$SSHOPTS" $OUTDIR/i686/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/i686 || exit 1
         echo x86_64 ...
-        rsync -a -e "$SSHOPTS" $OUTDIR/x86_64/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/x86_64 || exit 1
+        rsync $RSYNCOPTS -e "$SSHOPTS" $OUTDIR/x86_64/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/x86_64 || exit 1
     ;;
     osx)
         echo Uploading Mac artifacts...
         echo x86_64 ...
-        rsync -a -e "$SSHOPTS" $OUTDIR/universal/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/mac || exit 1
+        rsync $RSYNCOPTS -e "$SSHOPTS" $OUTDIR/universal/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/mac || exit 1
     ;;
     windows)
         echo Uploading Windows artifacts...
         echo x86_64 ...
-        rsync -a -e "$SSHOPTS" $OUTDIR/x86_64/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/x86_64 || exit 1
+        rsync $RSYNCOPTS -e "$SSHOPTS" $OUTDIR/x86_64/*.zip waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/plugins/x86_64 || exit 1
     ;;
 esac

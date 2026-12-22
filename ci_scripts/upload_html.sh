@@ -36,6 +36,7 @@ case "$TRAVIS_OS_NAME" in
         fi
 
         echo Uploading html ...
-        rsync -a -e "$SSHOPTS" $OUTDIR/web/plugins.html waker,deadbeef@web.sourceforge.net:/home/groups/d/de/deadbeef/htdocs/ || exit 1
+        # -a without -r: a single file, and openrsync adds --dirs with -r, which SourceForge rejects
+        rsync -lptgoD -e "$SSHOPTS" $OUTDIR/web/plugins.html waker,deadbeef@web.sourceforge.net:/home/groups/d/de/deadbeef/htdocs/ || exit 1
     ;;
 esac
